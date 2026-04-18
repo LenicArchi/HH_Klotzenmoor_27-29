@@ -1,0 +1,871 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Klotzenmoor 27+29 — Mietzins DeepDive</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<style>
+:root {
+  --bg:      #f5f2ec;
+  --bg2:     #ede9e0;
+  --bg3:     #e4dfd4;
+  --card:    #faf8f4;
+  --border:  rgba(90,80,60,0.15);
+  --border2: rgba(90,80,60,0.28);
+  --text:    #2a2720;
+  --text2:   #6b6456;
+  --text3:   #9c9080;
+  --green:   #4a7c59;
+  --green2:  #6a9e78;
+  --green3:  #c8dece;
+  --green4:  #eef5f0;
+  --amber:   #8b6914;
+  --amber3:  #f5e8c0;
+  --orange:  #c45e1a;
+  --orange2: #e8824a;
+  --orange3: #fce8d8;
+  --red:     #8b3a2a;
+  --radius:  10px;
+  --radius2: 16px;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);font-size:15px;line-height:1.65}
+
+/* HEADER */
+.header{background:var(--text);color:var(--bg);padding:3rem 2.5rem 2.5rem;position:relative;overflow:hidden;display:flex;flex-direction:column;align-items:center;text-align:center}
+.header::before{content:'';position:absolute;top:-60px;right:-80px;width:320px;height:320px;border-radius:50%;background:rgba(255,255,255,0.04)}
+.header-eyebrow{font-size:11px;font-weight:500;letter-spacing:0.12em;text-transform:uppercase;color:#6a9e78;margin-bottom:0.6rem}
+.header h1{font-family:'DM Serif Display',serif;font-size:clamp(26px,4vw,40px);font-weight:400;line-height:1.15;color:#f5f2ec;margin-bottom:0.4rem}
+.header-sub{font-size:14px;color:rgba(245,242,236,0.5);margin-bottom:2rem}
+.header-eckdaten{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px;background:rgba(255,255,255,0.08);border-radius:var(--radius);overflow:hidden;max-width:600px;text-align:left}
+.eck-item{background:rgba(255,255,255,0.05);padding:0.9rem 1.1rem}
+.eck-label{font-size:11px;color:rgba(245,242,236,0.45);margin-bottom:3px}
+.eck-val{font-size:17px;font-weight:500;color:#f5f2ec}
+.eck-sub{font-size:11px;color:rgba(245,242,236,0.32)}
+
+/* LAYOUT */
+.main{max-width:920px;margin:0 auto;padding:2rem 1.5rem 4rem}
+
+/* SECTION */
+.section{margin-bottom:2.5rem}
+.section-head{font-size:11px;font-weight:500;letter-spacing:0.1em;text-transform:uppercase;color:var(--text3);margin-bottom:1rem;padding-bottom:0.5rem;border-bottom:1px solid var(--border)}
+
+/* VIEW TABS */
+.view-tabs{display:flex;gap:0;border-bottom:1px solid var(--border);margin-bottom:1.5rem}
+.view-tab{padding:9px 20px;font-size:13px;font-family:'DM Sans',sans-serif;font-weight:400;border:none;background:transparent;color:var(--text3);cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-1px;transition:color .15s}
+.view-tab.on{color:var(--green);font-weight:500;border-bottom-color:var(--green)}
+
+/* METRIC CARDS */
+.metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:1.5rem}
+.metrics.col3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.metrics.col2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.mc{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:1rem 1.1rem}
+.mc-l{font-size:11px;color:var(--text3);margin-bottom:4px}
+.mc-v{font-size:20px;font-weight:500;color:var(--text)}
+.mc-s{font-size:11px;color:var(--text3);margin-top:2px}
+.mc.hi{border-color:var(--green);background:var(--green4)}
+.mc.hi .mc-v{color:var(--green)}
+.mc.warn .mc-v{color:var(--orange)}
+.mc.orange{border-color:var(--orange);background:var(--orange3)}
+.mc.orange .mc-v{color:var(--orange)}
+
+/* INVESTITIONS-TABLE */
+.inv-table{width:100%;border-collapse:collapse;font-size:13px;margin-bottom:1.5rem}
+.inv-table th{text-align:left;font-weight:500;font-size:11px;text-transform:uppercase;letter-spacing:0.08em;color:var(--text3);padding:6px 10px;border-bottom:1px solid var(--border)}
+.inv-table td{padding:8px 10px;border-bottom:1px solid var(--border);color:var(--text2)}
+.inv-table td:last-child{text-align:right;font-weight:500;color:var(--text)}
+.inv-table tr.total td{font-weight:500;color:var(--text);background:var(--bg2);font-size:14px}
+.inv-table tr.subtotal td{color:var(--text3);font-size:12px;font-style:italic}
+.inv-table tr.group-head td{font-weight:500;color:var(--text2);padding-top:14px;font-size:12px}
+
+/* SZENARIO CARDS */
+.szen-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:1.5rem}
+.sc{background:var(--card);border:1px solid var(--border);border-radius:var(--radius2);padding:1.2rem 1.3rem;cursor:pointer;transition:border-color .18s}
+.sc:hover{border-color:var(--border2)}
+.sc.on{border:2px solid var(--green);background:var(--green4)}
+.sc-badge{display:inline-block;font-size:10px;font-weight:500;background:var(--green3);color:var(--green);border-radius:5px;padding:2px 8px;margin-bottom:6px;letter-spacing:0.04em}
+.sc-title{font-size:14px;font-weight:500;color:var(--text);margin-bottom:2px}
+.sc-sub{font-size:11px;color:var(--text3);margin-bottom:10px;line-height:1.5}
+.sc-qm{font-size:22px;font-weight:500;color:var(--green)}
+.sc-qm-label{font-size:11px;color:var(--text3);margin-bottom:8px}
+.sc-jahres{font-size:15px;font-weight:500;color:var(--text)}
+.sc-divider{border:none;border-top:1px solid var(--border);margin:10px 0}
+.sc-row{display:flex;justify-content:space-between;font-size:11px;color:var(--text3);padding:2px 0}
+.sc-row span:last-child{color:var(--text);font-weight:500}
+.sc-row.hi span:last-child{color:var(--green)}
+
+/* CHARTS */
+.chart-wrap{position:relative;width:100%}
+.h220{height:220px}
+.h260{height:260px}
+.h300{height:300px}
+
+/* SLIDERS */
+.slider-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1.2rem 2rem;background:var(--card);border:1px solid var(--border);border-radius:var(--radius2);padding:1.4rem 1.6rem;margin-bottom:1.5rem}
+.sl-row{display:flex;flex-direction:column;gap:6px}
+.sl-top{display:flex;justify-content:space-between;align-items:baseline}
+.sl-name{font-size:12px;color:var(--text2)}
+.sl-val{font-size:16px;font-weight:500;color:var(--green)}
+input[type=range]{-webkit-appearance:none;width:100%;height:4px;border-radius:2px;background:var(--bg3);outline:none;cursor:pointer}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;border-radius:50%;background:var(--green);border:3px solid var(--card);box-shadow:0 0 0 1px var(--green2);cursor:pointer}
+.sl-range-labels{display:flex;justify-content:space-between;font-size:10px;color:var(--text3)}
+
+/* NOTE */
+.note{font-size:11px;color:var(--text3);background:var(--bg2);border-radius:var(--radius);padding:0.7rem 1rem;line-height:1.6;margin-top:0.8rem}
+.note strong{color:var(--text2);font-weight:500}
+
+/* PARAMETER BAR */
+.param-bar{background:var(--bg2);border-bottom:1px solid var(--border);padding:.9rem 2.5rem}
+.param-bar-inner{max-width:920px;margin:0 auto;background:var(--card);border:1px solid var(--border);border-radius:var(--radius2);padding:1rem 1.4rem;display:flex;flex-direction:column;gap:.9rem}
+.param-row{display:grid;gap:.8rem 2rem}
+.param-row.row1{grid-template-columns:1fr}
+.param-row.row2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.param-row.row3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.param-bar .sl-name{font-size:11px}
+.param-bar .sl-val{font-size:13px}
+.param-bar .sl-range-labels{font-size:10px}
+@media(max-width:600px){
+  .param-bar{padding:.8rem 1rem}
+  .param-row.row2,.param-row.row3{grid-template-columns:1fr}
+}
+
+/* FOOTER */
+.footer{background:var(--bg2);border-top:1px solid var(--border);padding:1.5rem 2.5rem;font-size:11px;color:var(--text3);line-height:1.7}
+</style>
+</head>
+<body>
+
+<header class="header">
+  <p class="header-eyebrow">Probase Real Estate — Investitionsanalyse</p>
+  <h1>Klotzenmoor 27 + 29<br><em>Hamburg-Groß-Borstel</em></h1>
+  <p class="header-sub">Mietzins &amp; Investitions-DeepDive · Wohnbaugrundstück am Naturschutzgebiet · Stand April 2026</p>
+  <div class="header-eckdaten">
+    <div class="eck-item"><div class="eck-label">Wohnfläche (WoFlV)</div><div class="eck-val">3.471 m²</div></div>
+    <div class="eck-item"><div class="eck-label">Wohneinheiten</div><div class="eck-val">44 WE</div><div class="eck-sub">Ø 78,9 m² · min. ca. 55 m² · max. ca. 110 m²</div></div>
+    <div class="eck-item"><div class="eck-label">BGF-R (o)</div><div class="eck-val">4.478 m²</div><div class="eck-sub">oberirdisch, DIN 277</div></div>
+    <div class="eck-item"><div class="eck-label">Grundstückskaufpreis</div><div class="eck-val">7,50 Mio. €</div></div>
+    <div class="eck-item"><div class="eck-label">Vollgeschosse</div><div class="eck-val">9 + UG</div></div>
+    <div class="eck-item"><div class="eck-label">TG-Stellplätze</div><div class="eck-val">32 Stk.</div><div class="eck-sub">Multiparker, 2 Ebenen</div></div>
+  </div>
+</header>
+
+<div class="param-bar">
+  <div class="param-bar-inner">
+    <div class="param-row row1">
+      <div class="sl-row">
+        <div class="sl-top"><span class="sl-name">Herstellungskosten/m² Wfl.</span><span class="sl-val" id="vHK">3.900 €</span></div>
+        <input type="range" min="3500" max="4500" step="50" value="3900" id="sHK" oninput="calc()">
+        <div class="sl-range-labels"><span>3.500 €</span><span>4.500 €</span></div>
+      </div>
+    </div>
+    <div class="param-row row2">
+      <div class="sl-row">
+        <div class="sl-top"><span class="sl-name">Kaltmiete/m²</span><span class="sl-val" id="vQm">18,50 €</span></div>
+        <input type="range" min="14" max="24" step="0.25" value="18.5" id="sQm" oninput="calc()">
+        <div class="sl-range-labels"><span>14 €</span><span>24 €</span></div>
+      </div>
+      <div class="sl-row">
+        <div class="sl-top"><span class="sl-name">TG-Stellplatz</span><span class="sl-val" id="vTG">125 €</span></div>
+        <input type="range" min="80" max="180" step="5" value="125" id="sTG" oninput="calc()">
+        <div class="sl-range-labels"><span>80 €</span><span>180 €</span></div>
+      </div>
+    </div>
+    <div class="param-row row2">
+      <div class="sl-row">
+        <div class="sl-top"><span class="sl-name">Leerstand</span><span class="sl-val" id="vLS">2,0 %</span></div>
+        <input type="range" min="0" max="10" step="0.5" value="2" id="sLS" oninput="calc()">
+        <div class="sl-range-labels"><span>0 %</span><span>10 %</span></div>
+      </div>
+      <div class="sl-row">
+        <div class="sl-top"><span class="sl-name">Bewirtschaftung</span><span class="sl-val" id="vBK">20 %</span></div>
+        <input type="range" min="10" max="35" step="1" value="20" id="sBK" oninput="calc()">
+        <div class="sl-range-labels"><span>10 %</span><span>35 %</span></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<main class="main">
+
+  <div class="view-tabs">
+    <button class="view-tab on" onclick="setView('investition')">Investition</button>
+    <button class="view-tab" onclick="setView('szenarien')">Szenarien</button>
+    <button class="view-tab" onclick="setView('rechner')">Rendite</button>
+    <button class="view-tab" onclick="setView('cashflow')">Cashflow</button>
+    <button class="view-tab" onclick="setView('geschosse')">Geschosse</button>
+    <button class="view-tab" onclick="setView('lage')">Lage</button>
+  </div>
+
+  <!-- ===== INVESTITION ===== -->
+  <div id="view-investition">
+    <div class="section">
+      <p class="section-head">Gesamtinvestitionsstruktur</p>
+      <table class="inv-table">
+        <thead><tr><th>Position</th><th>Basis</th><th style="text-align:right">Betrag</th></tr></thead>
+        <tbody>
+          <tr class="group-head"><td colspan="3">1. Grundstück</td></tr>
+          <tr><td>Grundstückskaufpreis</td><td>laut Exposé</td><td>7.500.000 €</td></tr>
+          <tr class="group-head"><td colspan="3">2. Nebenkosten Grundstückskauf (Hamburg)</td></tr>
+          <tr><td>Grunderwerbsteuer</td><td>4,5 % auf KP (Hamburg)</td><td>337.500 €</td></tr>
+          <tr><td>Notar &amp; Beurkundung</td><td>1,5 % auf KP (GNotKG)</td><td>112.500 €</td></tr>
+          <tr><td>Grundbuchamt</td><td>0,5 % auf KP</td><td>37.500 €</td></tr>
+          <tr><td>Maklercourtage (Käufer)</td><td>6,25 % inkl. MwSt. (laut Exposé)</td><td>468.750 €</td></tr>
+          <tr class="subtotal"><td colspan="2">Nebenkosten gesamt</td><td>956.250 € (12,75 %)</td></tr>
+          <tr class="group-head"><td colspan="3">3. Bau- und Baunebenkosten</td></tr>
+          <tr><td>Herstellungskosten</td><td id="inv-hk-basis">3.900 €/m² × 3.471 m² Wfl. (WoFlV, KfW40 EH + QNG)</td><td id="inv-hk-betrag">13.536.900 €</td></tr>
+          <tr class="total"><td colspan="2"><strong>Gesamtinvestition</strong></td><td id="inv-gesamt"><strong>21.993.150 €</strong></td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="section">
+      <p class="section-head">Investitionskennzahlen</p>
+      <div class="metrics" style="grid-template-columns:repeat(5,minmax(0,1fr))">
+        <div class="mc"><div class="mc-l">Gesamtinvestition</div><div class="mc-v" id="kz-gesamt">21,99 Mio. €</div></div>
+        <div class="mc"><div class="mc-l">Invest./m² Wohnfläche</div><div class="mc-v" id="kz-invest-wfl">6.336 €/m²</div><div class="mc-s">bezogen auf 3.471 m² Wfl.</div></div>
+        <div class="mc orange"><div class="mc-l">Herstellungskosten/m² Wfl.</div><div class="mc-v" id="kz-hk">3.900 €/m²</div><div class="mc-s">KfW40 EH + QNG</div></div>
+        <div class="mc hi"><div class="mc-l">Grundstück inkl. NK/m² Wfl.</div><div class="mc-v">2.437 €/m²</div><div class="mc-s">(KP + NK) / 3.471 m² Wfl.</div></div>
+        <div class="mc"><div class="mc-l">Anteil Grundstück inkl. NK</div><div class="mc-v" id="kz-anteil">38,4 %</div><div class="mc-s">(KP + NK) / Gesamtinvest.</div></div>
+      </div>
+    </div>
+
+    <div class="section">
+      <p class="section-head">Investitionsstruktur</p>
+      <div class="chart-wrap h260">
+        <canvas id="cInvest" role="img" aria-label="Donut-Diagramm Investitionsstruktur: Grundstück, Nebenkosten, Baukosten">Investitionsstruktur: Grundstück 7,5 Mio., NK 0,96 Mio., Baukosten 16,57 Mio.</canvas>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ===== SZENARIEN ===== -->
+  <div id="view-szenarien" style="display:none">
+    <div class="section">
+      <p class="section-head">Marktkontext Groß-Borstel / Hamburg-Nord (Q1 2026)</p>
+      <div class="metrics">
+        <div class="mc"><div class="mc-l">Bestand Ø Groß-Borstel</div><div class="mc-v">17,34 €/m²</div><div class="mc-s">Angebotsmiete Wohnungen</div></div>
+        <div class="mc"><div class="mc-l">Neubau Ø Hamburg gesamt</div><div class="mc-v">18,18 €/m²</div><div class="mc-s">Erstbezug stadtweiter Schnitt</div></div>
+        <div class="mc"><div class="mc-l">Eppendorf / Winterhude</div><div class="mc-v">17,9–21,5 €/m²</div><div class="mc-s">Neubau vergleichbare Lagen</div></div>
+        <div class="mc"><div class="mc-l">Mietsteigerung Hamburg</div><div class="mc-v">+7,0 %</div><div class="mc-s">Q1 2025 zu Q1 2026</div></div>
+      </div>
+    </div>
+
+    <div class="section">
+      <p class="section-head">Szenario wählen — Auswirkung auf Rendite und Multiplikator</p>
+      <div class="szen-grid">
+        <div class="sc" id="sc-0" onclick="selectSzen(0)">
+          <div class="sc-title">Konservativ</div>
+          <div class="sc-sub">Bestandsniveau, kein Neubauaufschlag</div>
+          <div class="sc-qm">16,50 €/m²</div>
+          <div class="sc-qm-label">Kaltmiete-Ansatz</div>
+          <div class="sc-jahres" id="sj0">—</div>
+          <hr class="sc-divider">
+          <div class="sc-row"><span>Jahresmiete Wfl.</span><span id="sr0-jm">—</span></div>
+          <div class="sc-row"><span>Ø je WE/Monat</span><span id="sr0-we">—</span></div>
+          <div class="sc-row hi"><span>Bruttorendite ges. Invest.</span><span id="sr0-rend">—</span></div>
+          <div class="sc-row"><span>Multiplikator ges. Invest.</span><span id="sr0-mult">—</span></div>
+        </div>
+        <div class="sc on" id="sc-1" onclick="selectSzen(1)">
+          <div class="sc-badge">Basisszenario</div>
+          <div class="sc-title">Realistisch</div>
+          <div class="sc-sub">Neubau Erstbezug, Balkon/Loggia, Naturlage</div>
+          <div class="sc-qm">18,50 €/m²</div>
+          <div class="sc-qm-label">Kaltmiete-Ansatz</div>
+          <div class="sc-jahres" id="sj1">—</div>
+          <hr class="sc-divider">
+          <div class="sc-row"><span>Jahresmiete Wfl.</span><span id="sr1-jm">—</span></div>
+          <div class="sc-row"><span>Ø je WE/Monat</span><span id="sr1-we">—</span></div>
+          <div class="sc-row hi"><span>Bruttorendite ges. Invest.</span><span id="sr1-rend">—</span></div>
+          <div class="sc-row"><span>Multiplikator ges. Invest.</span><span id="sr1-mult">—</span></div>
+        </div>
+        <div class="sc" id="sc-2" onclick="selectSzen(2)">
+          <div class="sc-title">Optimistisch</div>
+          <div class="sc-sub">Premium OG-Lagen, Dachterr., Moorblick</div>
+          <div class="sc-qm">20,50 €/m²</div>
+          <div class="sc-qm-label">Kaltmiete-Ansatz</div>
+          <div class="sc-jahres" id="sj2">—</div>
+          <hr class="sc-divider">
+          <div class="sc-row"><span>Jahresmiete Wfl.</span><span id="sr2-jm">—</span></div>
+          <div class="sc-row"><span>Ø je WE/Monat</span><span id="sr2-we">—</span></div>
+          <div class="sc-row hi"><span>Bruttorendite ges. Invest.</span><span id="sr2-rend">—</span></div>
+          <div class="sc-row"><span>Multiplikator ges. Invest.</span><span id="sr2-mult">—</span></div>
+        </div>
+      </div>
+
+      <div class="chart-wrap h260">
+        <canvas id="cSzen" role="img" aria-label="Vergleich Jahresmiete und Bruttorendite der drei Szenarien">Szenarien-Vergleich.</canvas>
+      </div>
+    </div>
+
+    <div class="section">
+      <p class="section-head">TG-Stellplätze (32 Stk.) — Zusatzertrag</p>
+      <div class="metrics col3">
+        <div class="mc"><div class="mc-l">Marktüblich Hamburg TG</div><div class="mc-v">100–150 €/Monat</div><div class="mc-s">je Stellplatz Kaltmiete</div></div>
+        <div class="mc"><div class="mc-l">Jahresertrag (Ansatz 125 €)</div><div class="mc-v">48.000 €/Jahr</div><div class="mc-s">32 × 125 € × 12</div></div>
+        <div class="mc hi"><div class="mc-l">Gesamtmiete inkl. TG (Basis)</div><div class="mc-v" id="tg-gesamt">—</div><div class="mc-s">Basisszenario + TG</div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== RENDITE ===== -->
+  <div id="view-rechner" style="display:none">
+    <div class="section">
+      <div class="metrics">
+        <div class="mc"><div class="mc-l">Bruttojahresmiete (Wfl.)</div><div class="mc-v" id="cBrutto">—</div></div>
+        <div class="mc"><div class="mc-l">+ TG-Jahresertrag</div><div class="mc-v" id="cTGErtrag">—</div></div>
+        <div class="mc hi"><div class="mc-l">Netto-CF (vor Fin. &amp; Steuern)</div><div class="mc-v" id="cNetto">—</div></div>
+        <div class="mc hi"><div class="mc-l">Nettorendite auf Ges.-Invest.</div><div class="mc-v" id="cNetRend">—</div><div class="mc-s" id="cBruttoRend">Bruttorendite: —</div></div>
+      </div>
+
+      <div class="chart-wrap h260">
+        <canvas id="cCalc" role="img" aria-label="Cashflow-Wasserfall basierend auf Rechner-Parametern">Cashflow-Wasserfall.</canvas>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ===== CASHFLOW ===== -->
+  <div id="view-cashflow" style="display:none">
+    <div class="section">
+      <p class="section-head">Cashflow-Wasserfall — <span id="cf-label">Rechner-Parameter</span></p>
+      <div class="metrics">
+        <div class="mc"><div class="mc-l">Bruttojahresmietertrag</div><div class="mc-v" id="cf-brutto">—</div></div>
+        <div class="mc orange"><div class="mc-l">Leerstand</div><div class="mc-v" id="cf-leerstand">—</div></div>
+        <div class="mc orange"><div class="mc-l">Bewirtschaftung</div><div class="mc-v" id="cf-bewirt">—</div></div>
+        <div class="mc hi"><div class="mc-l">Netto-CF (vor Fin.)</div><div class="mc-v" id="cf-netto">—</div></div>
+      </div>
+      <div class="chart-wrap h260">
+        <canvas id="cCF" role="img" aria-label="Cashflow-Wasserfall">Cashflow-Wasserfall.</canvas>
+      </div>
+    </div>
+    <div class="section">
+      <p class="section-head">Netto-CF-Prognose — 10 Jahre (2 % p.a.)</p>
+      <div class="chart-wrap h260">
+        <canvas id="cJahre" role="img" aria-label="Mietertragsprognose 10 Jahre">Mietertragsprognose.</canvas>
+      </div>
+      <div class="note">
+        Projektion Netto-CF bei 2 % p.a. Steigerung. Vor Finanzierung und Steuern.
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== GESCHOSSE ===== -->
+  <div id="view-geschosse" style="display:none">
+    <div class="section">
+      <p class="section-head">Geschossweise Mieteinschätzung — <span id="gs-label">Rechner-Parameter</span></p>
+      <div class="metrics col3">
+        <div class="mc orange"><div class="mc-l">EG (barrierefrei, 360 m²)</div><div class="mc-v" id="gs-eg">—</div><div class="mc-s" id="gs-eg-qm">—</div></div>
+        <div class="mc"><div class="mc-l">Regelgeschosse 1–5.OG (je 390 m²)</div><div class="mc-v" id="gs-regel">—</div><div class="mc-s" id="gs-regel-qm">—</div></div>
+        <div class="mc hi"><div class="mc-l">Obergeschosse 6–8.OG</div><div class="mc-v" id="gs-og">—</div><div class="mc-s" id="gs-og-qm">—</div></div>
+      </div>
+      <div class="chart-wrap h300">
+        <canvas id="cGeschoss" role="img" aria-label="Monatlicher Mietertrag je Geschoss EG bis 8.OG">Mietertrag je Geschoss.</canvas>
+      </div>
+      <div class="note">
+        <strong>Wohnfläche je Geschoss:</strong> EG 360 m² (barrierefrei) + 7 × 390 m² (1.–7.OG) + 381 m² (8.OG mit Dachterrassen-Zugang) = <strong>3.471 m²</strong> (Exposé-Angabe exakt). OG-Aufschlag ab 6.OG durch Panoramaaussicht über das Naturschutzgebiet Eppendorfer Moor gerechtfertigt.
+      </div>
+    </div>
+  </div>
+
+
+  <!-- ===== LAGE ===== -->
+  <div id="view-lage" style="display:none">
+
+    <div class="section">
+      <p class="section-head">Makrolage — Hamburg &amp; Hamburg-Nord</p>
+      <div class="metrics">
+        <div class="mc"><div class="mc-l">Einwohner Hamburg 2024</div><div class="mc-v">1,86 Mio.</div><div class="mc-s">Allzeithoch, +1,5 % ggü. 2022</div></div>
+        <div class="mc"><div class="mc-l">Prognose 2040</div><div class="mc-v">1,99 Mio.</div><div class="mc-s">+7 % ggü. 2024 (Statistikamt Nord)</div></div>
+        <div class="mc"><div class="mc-l">Leerstandsquote HH</div><div class="mc-v">~1,9 %</div><div class="mc-s">Zensus 2022; unter 1 % aktiver Leerstand</div></div>
+        <div class="mc"><div class="mc-l">Fertigstellungen 2023 (HH gesamt)</div><div class="mc-v">6.000 WE</div><div class="mc-s">−35 % ggü. Vorjahr (9.200 WE 2022); Angebotslücke ↑</div></div>
+      </div>
+    </div>
+
+    <div class="section">
+      <p class="section-head">Mikrolage — Groß-Borstel (Quelle: Stadtteilprofil 2023, Statistikamt Nord)</p>
+      <div class="metrics">
+        <div class="mc"><div class="mc-l">Einwohner Groß-Borstel</div><div class="mc-v">10.939</div><div class="mc-s">Ø-Alter 41,5 J.; 52,6 % Einpersonenhaushalte</div></div>
+        <div class="mc"><div class="mc-l">Unter-18-Anteil</div><div class="mc-v">18,9 %</div><div class="mc-s">vs. HH-Schnitt 16,8 % — familienaffin</div></div>
+        <div class="mc"><div class="mc-l">Ø Einkommen je Stpfl.</div><div class="mc-v">53.282 €</div><div class="mc-s">2023; über HH-Durchschnitt</div></div>
+        <div class="mc"><div class="mc-l">Arbeitslosenquote</div><div class="mc-v">5,6 %</div><div class="mc-s">vs. HH-Schnitt 6,2 %</div></div>
+      </div>
+    </div>
+
+    <div class="section">
+      <p class="section-head">ÖPNV-Anbindung</p>
+      <div class="metrics col3">
+        <div class="mc hi"><div class="mc-l">Fußweg bis Bus (Linie 114/23)</div><div class="mc-v">~2 Min.</div><div class="mc-s">Haltestelle Köppenstraße; Richtung Lattenkamp / HBF</div></div>
+        <div class="mc"><div class="mc-l">Fußweg bis U1 Lattenkamp</div><div class="mc-v">~22 Min.</div><div class="mc-s">Bus bis Lattenkamp, dann U1 bis HBF ca. 18 Min. gesamt</div></div>
+        <div class="mc"><div class="mc-l">HBF</div><div class="mc-v">~18 Min.</div><div class="mc-s">Bus + U1; Takt 10 Min. tagsüber</div></div>
+      </div>
+      <div class="note">
+        Die Lage ist primär buserschlossen. Kein direkter U/S-Bahn-Anschluss im Fußweg — für Mieter mit Pkw oder Fahrrad kein Nachteil, für autofreie Haushalte eingeschränkter als Eppendorf/Winterhude.
+      </div>
+    </div>
+
+    <div class="section">
+      <p class="section-head">Pro / Contra</p>
+      <div class="metrics col2">
+        <div class="mc hi"><div class="mc-l">Pro — Naturlage</div><div class="mc-v">Alleinstellungsmerkmal</div><div class="mc-s">Direkter Blick auf Eppendorfer Moor aus OG-Wohnungen; Sichtkorridor dauerhaft frei (Naturschutz)</div></div>
+        <div class="mc orange"><div class="mc-l">Contra — ÖPNV</div><div class="mc-v">Kein U/S-Bahn-Anschluss</div><div class="mc-s">Nächste U-Bahn (Lattenkamp) ~22 Min. Fußweg; primär buserschlossen — Einschränkung für autofreie Haushalte</div></div>
+      </div>
+    </div>
+
+    <div class="section">
+      <p class="section-head">Schulen &amp; Kitas im Einzugsbereich</p>
+      <div class="metrics col3">
+        <div class="mc"><div class="mc-l">Grundschulen</div><div class="mc-v">3 Schulen</div><div class="mc-s">GS Groß Borstel, GS Alsterdorf, GS Lenzsiedlung — alle &lt;1,5 km</div></div>
+        <div class="mc"><div class="mc-l">Weiterführend</div><div class="mc-v">Gymnasium Alsterdorf</div><div class="mc-s">ca. 1,2 km; Stadtteilschule Alsterdorf ca. 1,5 km</div></div>
+        <div class="mc"><div class="mc-l">Kitas</div><div class="mc-v">&gt;5 Einrichtungen</div><div class="mc-s">im direkten Umfeld; Petersen-Park-Kita (Neubau) in Planung</div></div>
+      </div>
+    </div>
+
+    <div class="section">
+      <p class="section-head">Standort auf Karte</p>
+      <div style="border-radius:var(--radius2);overflow:hidden;border:1px solid var(--border)">
+        <iframe
+          src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d1500!2d9.9771!3d53.6228!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x47b18f05c7a7c7c5%3A0x0!2sKlotzenmoor+27%2C+22453+Hamburg!5e0!3m2!1sde!2sde!4v1713000000000!5m2!1sde!2sde"
+          width="100%" height="380" style="border:0;display:block"
+          allowfullscreen="" loading="lazy"
+          referrerpolicy="no-referrer-when-downgrade">
+        </iframe>
+      </div>
+      <div class="note" style="margin-top:.6rem">
+        Klotzenmoor 27+29, 22453 Hamburg-Groß-Borstel. Westlich angrenzend: Naturschutzgebiet Eppendorfer Moor. Nördlich: Wohngebiet Woltersstraße. Südlich: Borsteler Chaussee mit Nahversorgung.
+      </div>
+    </div>
+
+  </div><!-- /view-lage -->
+
+</main>
+
+<footer class="footer">
+  Klotzenmoor 27+29, Hamburg-Groß-Borstel · Exposé: ZINSHAUSTEAM &amp; KENBO Investmentmakler GmbH &amp; Co. KG · Marktdaten: ImmoScout24, Engel &amp; Völkers, ftd.de (Stand Q1 2026)
+</footer>
+
+<script>
+// ============================================================
+// KONSTANTEN (aus Exposé verifiziert)
+// ============================================================
+const WFL    = 3471;     // m² Wfl. nach WoFlV
+const KP     = 7500000;  // € Grundstückskaufpreis
+const BGF_O  = 4478;     // m² BGF-R (o) oberirdisch
+const TG_ANZ = 32;       // Stellplätze
+const WE     = 44;       // Wohneinheiten
+
+// Kaufnebenkosten Hamburg
+const NK_GREST  = KP * 0.045;   // 4,5 %
+const NK_NOTAR  = KP * 0.015;   // 1,5 %
+const NK_GB     = KP * 0.005;   // 0,5 %
+const NK_MAKLER = KP * 0.0625;  // 6,25 % (laut Exposé)
+const NK_GESAMT = NK_GREST + NK_NOTAR + NK_GB + NK_MAKLER; // 956.250 €
+
+// Baukosten und Gesamtinvestition: Basis für statische Anzeigen
+const BAUKOSTEN_BASE = 3900 * WFL; // 13.536.900 €
+const GESAMT_BASE    = KP + NK_GESAMT + BAUKOSTEN_BASE; // 21.993.150 €
+
+// Dynamische Gesamtinvestition (abhängig von rHK-Slider)
+function getGesamt() { return KP + NK_GESAMT + rHK * WFL; }
+
+// Geschoss-Wohnflächen: 360 + 7×390 + 381 = 3.471 ✓
+const FLOOR_WFL    = [360,390,390,390,390,390,390,390,381];
+const FLOOR_LABELS = ['EG','1.OG','2.OG','3.OG','4.OG','5.OG','6.OG','7.OG','8.OG'];
+// OG-Aufschläge auf Basis-qm-Preis
+const FLOOR_DELTA  = [-1.0, 0, 0, 0, 0, 0, 1.0, 1.5, 2.5];
+
+const SZEN_QM = [16.50, 18.50, 20.50];
+
+// State
+let activeSzen = 1;
+let rQm = 18.50, rTG = 125, rLS = 0.02, rBK = 0.20, rHK = 3900;
+let charts = {};
+
+// ============================================================
+// HELPER
+// ============================================================
+function eur(n)  { return Math.round(n).toLocaleString('de-DE') + ' €'; }
+function eurK(n) { return (Math.round(n/1000)).toLocaleString('de-DE') + 'k €'; }
+function pct(n)  { return n.toFixed(2).replace('.',',') + ' %'; }
+
+function jahresmieteWfl(qm) { return qm * WFL * 12; }
+function tgJahr(tgM)        { return tgM * TG_ANZ * 12; }
+function floorM(baseQm, i)  { return (baseQm + FLOOR_DELTA[i]) * FLOOR_WFL[i]; }
+
+function cf(bruttoWfl, bruttoTG, ls, bk) {
+  const brutto = bruttoWfl + bruttoTG;
+  const leer   = brutto * ls;
+  const eff    = brutto - leer;
+  const bew    = eff * bk;
+  const netto  = eff - bew;
+  return { brutto, leer, eff, bew, netto };
+}
+
+// ============================================================
+// INIT: Investitions-Chart
+// ============================================================
+function buildInvestChart() {
+  if (charts.invest) return;
+  charts.invest = new Chart(document.getElementById('cInvest'), {
+    type: 'doughnut',
+    data: {
+      labels: ['Grundstückskaufpreis', 'Nebenkosten Grundstückskauf', 'Bau- u. Baunebenkosten'],
+      datasets: [{
+        data: [KP, Math.round(NK_GESAMT), rHK * WFL],
+        backgroundColor: ['#6a9e78','#c8dece','#c45e1a'],
+        borderColor: '#faf8f4',
+        borderWidth: 3
+      }]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      cutout: '60%',
+      plugins: {
+        legend: {
+          display: true,
+          position: 'bottom',
+          labels: { color: '#6b6456', font: { size: 12 }, padding: 16, boxWidth: 12 }
+        },
+        tooltip: { callbacks: { label: c => ' ' + eur(c.parsed) } }
+      }
+    }
+  });
+}
+
+// ============================================================
+// SZENARIEN
+// ============================================================
+function updateSzenCards() {
+  SZEN_QM.forEach((qm, i) => {
+    const jm   = jahresmieteWfl(qm);
+    const tgJ  = tgJahr(125);
+    const ges  = jm + tgJ;
+    const weM  = jm / 12 / WE;
+    const rend = ges / getGesamt() * 100;
+    const mult = getGesamt() / ges;
+
+    document.getElementById('sj'+i).textContent       = eur(jm) + '/Jahr (Wfl.)';
+    document.getElementById('sr'+i+'-jm').textContent  = eur(jm);
+    document.getElementById('sr'+i+'-we').textContent  = eur(weM) + '/Monat';
+    document.getElementById('sr'+i+'-rend').textContent= pct(rend);
+    document.getElementById('sr'+i+'-mult').textContent= mult.toFixed(1) + 'x';
+    document.getElementById('sc-'+i).classList.toggle('on', i === activeSzen);
+  });
+  const basGes = jahresmieteWfl(SZEN_QM[1]) + tgJahr(125);
+  document.getElementById('tg-gesamt').textContent = eur(basGes) + '/Jahr';
+}
+
+function selectSzen(i) {
+  activeSzen = i;
+  // Rechner-qm-Slider auf Szenario setzen
+  rQm = SZEN_QM[i];
+  document.getElementById('sQm').value = rQm;
+  updateSzenCards();
+  rebuildSzenChart();
+  calcSilent();
+}
+
+function buildSzenChart() {
+  const ctx = document.getElementById('cSzen');
+  const jmData = SZEN_QM.map(q => Math.round(jahresmieteWfl(q) + tgJahr(125)));
+  const rendData = SZEN_QM.map(q => {
+    const ges = jahresmieteWfl(q) + tgJahr(125);
+    return parseFloat((ges / getGesamt() * 100).toFixed(2)); // getGesamt() nutzt aktuelles rHK
+  });
+  const cols = SZEN_QM.map((_,i) => i === activeSzen ? '#4a7c59' : '#a8c4ae');
+
+  charts.szen = new Chart(ctx, {
+    type: 'bar',
+    data: {
+      labels: ['Konservativ\n16,50 €/m²','Realistisch\n18,50 €/m²','Optimistisch\n20,50 €/m²'],
+      datasets: [
+        { label: 'Jahresertrag gesamt', data: jmData, backgroundColor: cols, borderWidth: 0, borderRadius: 6, yAxisID: 'y', order: 2 },
+        { label: 'Bruttorendite %', data: rendData, type: 'line', borderColor: '#c45e1a', backgroundColor: 'transparent', pointBackgroundColor: '#c45e1a', pointRadius: 6, pointHoverRadius: 8, borderWidth: 2.5, yAxisID: 'y2', tension: 0.3, order: 1, z: 10 }
+      ]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: {
+        legend: { display: true, position: 'top', labels: { color: '#6b6456', font: { size: 12 }, boxWidth: 12 } },
+        tooltip: { callbacks: {
+          label: c => c.datasetIndex === 0
+            ? ' Jahresertrag: ' + eur(c.parsed.y)
+            : ' Bruttorendite: ' + c.parsed.y.toFixed(2).replace('.',',') + ' %'
+        }}
+      },
+      scales: {
+        x:  { ticks: { color: '#9c9080', font: { size: 12 } }, grid: { color: 'rgba(90,80,60,0.07)' } },
+        y:  { ticks: { color: '#9c9080', font: { size: 11 }, callback: v => eurK(v) }, grid: { color: 'rgba(90,80,60,0.07)' }, position: 'left' },
+        y2: { ticks: { color: '#8b6914', font: { size: 11 }, callback: v => v.toFixed(1)+'%' }, grid: { display: false }, position: 'right' }
+      }
+    }
+  });
+}
+
+function rebuildSzenChart() {
+  if (charts.szen) { charts.szen.destroy(); charts.szen = null; }
+  buildSzenChart();
+}
+
+// ============================================================
+// RECHNER
+// ============================================================
+function calc() {
+  rQm = parseFloat(document.getElementById('sQm').value);
+  rTG = parseFloat(document.getElementById('sTG').value);
+  rLS = parseFloat(document.getElementById('sLS').value) / 100;
+  rBK = parseFloat(document.getElementById('sBK').value) / 100;
+  rHK = parseFloat(document.getElementById('sHK').value);
+  updateRechnerUI();
+  updateSzenCards();
+  rebuildSzenChart();
+  updateCFView();
+  updateGeschossView();
+}
+
+function calcSilent() {
+  updateRechnerUI();
+  updateSzenCards();
+  rebuildSzenChart();
+  updateCFView();
+  updateGeschossView();
+}
+
+function updateRechnerUI() {
+  document.getElementById('vQm').textContent = rQm.toFixed(2).replace('.',',') + ' €';
+  document.getElementById('vTG').textContent = rTG + ' €';
+  document.getElementById('vLS').textContent = (rLS*100).toFixed(1).replace('.',',') + ' %';
+  document.getElementById('vBK').textContent = Math.round(rBK*100) + ' %';
+  document.getElementById('vHK').textContent = rHK.toLocaleString('de-DE') + ' €';
+
+  // Investitionskennzahlen dynamisch aktualisieren
+  const gesamt = getGesamt();
+  const bau    = rHK * WFL;
+  const anteil = (KP + NK_GESAMT) / gesamt * 100;
+  document.getElementById('kz-gesamt').textContent      = (gesamt/1e6).toFixed(2).replace('.',',') + ' Mio. €';
+  document.getElementById('kz-invest-wfl').textContent  = Math.round(gesamt/WFL).toLocaleString('de-DE') + ' €/m²';
+  document.getElementById('kz-hk').textContent          = rHK.toLocaleString('de-DE') + ' €/m²';
+  document.getElementById('kz-anteil').textContent      = anteil.toFixed(1).replace('.',',') + ' %';
+  // Tabelle
+  document.getElementById('inv-hk-basis').textContent   = rHK.toLocaleString('de-DE') + ' €/m² × 3.471 m² Wfl. (WoFlV, KfW40 EH + QNG)';
+  document.getElementById('inv-hk-betrag').textContent  = bau.toLocaleString('de-DE') + ' €';
+  document.getElementById('inv-gesamt').innerHTML       = '<strong>' + gesamt.toLocaleString('de-DE') + ' €</strong>';
+  // Donut-Chart neu zeichnen
+  if (charts.invest) { charts.invest.destroy(); charts.invest = null; }
+  buildInvestChart();
+
+  const bruttoWfl = jahresmieteWfl(rQm);
+  const bruttoTG  = tgJahr(rTG);
+  const c = cf(bruttoWfl, bruttoTG, rLS, rBK);
+
+  document.getElementById('cBrutto').textContent    = eur(bruttoWfl);
+  document.getElementById('cTGErtrag').textContent  = eur(bruttoTG);
+  document.getElementById('cNetto').textContent     = eur(c.netto);
+  document.getElementById('cNetRend').textContent   = pct(c.netto / getGesamt() * 100);
+  document.getElementById('cBruttoRend').textContent = 'Bruttorendite: ' + pct(c.brutto / getGesamt() * 100);
+
+  buildCalcChart(bruttoWfl, bruttoTG, c);
+}
+
+function buildCalcChart(bWfl, bTG, c) {
+  if (charts.calc) { charts.calc.destroy(); }
+  charts.calc = new Chart(document.getElementById('cCalc'), {
+    type: 'bar',
+    data: {
+      labels: ['Brutto Wfl.','+ TG','Gesamt brutto','nach Leerstand','Netto-CF'],
+      datasets: [{ data: [Math.round(bWfl),Math.round(bTG),Math.round(c.brutto),Math.round(c.eff),Math.round(c.netto)],
+        backgroundColor:['#a8c4ae','#c8dece','#6a9e78','#c9a84c','#4a7c59'], borderWidth:0, borderRadius:6 }]
+    },
+    options: {
+      responsive:true, maintainAspectRatio:false,
+      plugins:{ legend:{display:false}, tooltip:{ callbacks:{ label: c2=>' '+eur(c2.parsed.y)+'/Jahr' }}},
+      scales:{
+        x:{ticks:{color:'#9c9080',font:{size:11}},grid:{color:'rgba(90,80,60,0.07)'}},
+        y:{ticks:{color:'#9c9080',font:{size:11},callback:v=>eurK(v)},grid:{color:'rgba(90,80,60,0.07)'},min:0}
+      }
+    }
+  });
+}
+
+// ============================================================
+// CASHFLOW VIEW
+// ============================================================
+function updateCFView() {
+  const bWfl = jahresmieteWfl(rQm);
+  const bTG  = tgJahr(rTG);
+  const c = cf(bWfl, bTG, rLS, rBK);
+
+  document.getElementById('cf-label').textContent =
+    rQm.toFixed(2).replace('.',',') + ' €/m², LS ' + (rLS*100).toFixed(1) + ' %, BK ' + Math.round(rBK*100) + ' %';
+  document.getElementById('cf-brutto').textContent    = eur(c.brutto);
+  document.getElementById('cf-leerstand').textContent = '-' + eur(c.leer);
+  document.getElementById('cf-bewirt').textContent    = '-' + eur(c.bew);
+  document.getElementById('cf-netto').textContent     = eur(c.netto);
+
+  buildCFChart(c);
+  buildJahreChart(c.netto);
+}
+
+function buildCFChart(c) {
+  if (charts.cf) { charts.cf.destroy(); }
+  charts.cf = new Chart(document.getElementById('cCF'), {
+    type:'bar',
+    data:{
+      labels:['Bruttoertrag\ngesamt','Effektivertrag\n(nach Leerstand)','Netto-CF\n(nach Bewirtsch.)'],
+      datasets:[{ data:[Math.round(c.brutto),Math.round(c.eff),Math.round(c.netto)],
+        backgroundColor:['#a8c4ae','#c9a84c','#4a7c59'], borderWidth:0, borderRadius:6 }]
+    },
+    options:{
+      responsive:true, maintainAspectRatio:false,
+      plugins:{legend:{display:false},tooltip:{callbacks:{label:c2=>' '+eur(c2.parsed.y)+'/Jahr'}}},
+      scales:{
+        x:{ticks:{color:'#9c9080',font:{size:12}},grid:{color:'rgba(90,80,60,0.07)'}},
+        y:{ticks:{color:'#9c9080',font:{size:11},callback:v=>eurK(v)},grid:{color:'rgba(90,80,60,0.07)'},min:0}
+      }
+    }
+  });
+}
+
+function buildJahreChart(bruttoJ) {
+  if (charts.jahre) { charts.jahre.destroy(); }
+  const data = [0,1,2,3,4,5,6,7,8,9].map(j => Math.round(bruttoJ * Math.pow(1.02, j)));
+  charts.jahre = new Chart(document.getElementById('cJahre'), {
+    type:'line',
+    data:{
+      labels:['Jahr 1','Jahr 2','Jahr 3','Jahr 4','Jahr 5','Jahr 6','Jahr 7','Jahr 8','Jahr 9','Jahr 10'],
+      datasets:[{
+        label:'Netto-CF (2 % p.a.)', data,
+        borderColor:'#4a7c59', backgroundColor:'rgba(74,124,89,0.10)',
+        fill:true, tension:0.35, pointBackgroundColor:'#4a7c59', pointRadius:5
+      }]
+    },
+    options:{
+      responsive:true, maintainAspectRatio:false,
+      plugins:{legend:{display:false},tooltip:{callbacks:{label:c2=>' '+eur(c2.parsed.y)+'/Jahr'}}},
+      scales:{
+        x:{ticks:{color:'#9c9080',font:{size:12}},grid:{color:'rgba(90,80,60,0.07)'}},
+        y:{ticks:{color:'#9c9080',font:{size:11},callback:v=>eurK(v)},grid:{color:'rgba(90,80,60,0.07)'}}
+      }
+    }
+  });
+}
+
+// ============================================================
+// GESCHOSSE VIEW
+// ============================================================
+function updateGeschossView() {
+  const baseQm = rQm;
+  document.getElementById('gs-label').textContent =
+    baseQm.toFixed(2).replace('.',',') + ' €/m² Basis';
+
+  const egM     = floorM(baseQm, 0);
+  const regelMs = [1,2,3,4,5].map(i => floorM(baseQm, i));
+  const ogMs    = [6,7,8].map(i => floorM(baseQm, i));
+  const regelAvg = regelMs.reduce((a,b)=>a+b,0) / regelMs.length;
+  const ogAvg    = ogMs.reduce((a,b)=>a+b,0) / ogMs.length;
+
+  document.getElementById('gs-eg').textContent       = eur(egM) + '/Monat';
+  document.getElementById('gs-eg-qm').textContent    = (baseQm + FLOOR_DELTA[0]).toFixed(2).replace('.',',') + ' €/m², 360 m²';
+  document.getElementById('gs-regel').textContent    = eur(regelAvg) + '/Monat Ø';
+  document.getElementById('gs-regel-qm').textContent = baseQm.toFixed(2).replace('.',',') + ' €/m², 390 m² je Geschoss';
+  document.getElementById('gs-og').textContent       = eur(ogAvg) + '/Monat Ø';
+  document.getElementById('gs-og-qm').textContent    =
+    (baseQm + FLOOR_DELTA[6]).toFixed(2).replace('.',',') + '–' +
+    (baseQm + FLOOR_DELTA[8]).toFixed(2).replace('.',',') + ' €/m², Moorblick';
+
+  buildGeschossChart(baseQm);
+}
+
+function buildGeschossChart(baseQm) {
+  if (charts.gschoss) { charts.gschoss.destroy(); }
+  const data = FLOOR_LABELS.map((_,i) => Math.round(floorM(baseQm, i)));
+  const maxV = Math.max(...data);
+  const cols = data.map(v =>
+    v >= maxV*0.97 ? '#2d5c3a' :
+    v >= maxV*0.90 ? '#4a7c59' :
+    v >= maxV*0.82 ? '#6a9e78' : '#a8c4ae'
+  );
+  // Mittelwert Monatsmietertrag und zugehöriger qm-Preis
+  const sorted  = [...data].sort((a,b)=>a-b);
+  const mid     = Math.floor(sorted.length/2);
+  const medianM = sorted.length % 2 !== 0 ? sorted[mid] : Math.round((sorted[mid-1]+sorted[mid])/2);
+  // qm-Preis: Median-Monatswert durch die Wohnfläche des Geschosses zurückrechnen,
+  // das diesen Wert trägt (nicht pauschal 390 m²)
+  const medianFloorIdx = FLOOR_WFL.findIndex((_,i) => Math.round(floorM(baseQm, i)) === medianM);
+  const medianWfl = medianFloorIdx >= 0 ? FLOOR_WFL[medianFloorIdx] : 390;
+  const medianQm  = medianM / medianWfl;
+  const avgLabel = medianQm.toFixed(2).replace('.',',') + ' €/m² Median · ' + eur(medianM) + '/Monat';
+  const avgM = medianM;
+
+  charts.gschoss = new Chart(document.getElementById('cGeschoss'), {
+    type:'bar',
+    data:{
+      labels: FLOOR_LABELS,
+      datasets:[
+        { data, backgroundColor:cols, borderWidth:0, borderRadius:6, order:2 },
+        {
+          type:'line', data: FLOOR_LABELS.map(()=>Math.round(avgM)),
+          label: avgLabel,
+          borderColor:'#c45e1a', borderWidth:2,
+          borderDash:[6,4],
+          pointRadius:0, pointHoverRadius:0,
+          fill:false, tension:0, order:1
+        }
+      ]
+    },
+    options:{
+      responsive:true, maintainAspectRatio:false,
+      plugins:{
+        legend:{
+          display:true, position:'top',
+          labels:{
+            filter: item => item.datasetIndex === 1,
+            color:'#c45e1a', font:{size:12}, boxWidth:20
+          }
+        },
+        tooltip:{
+          callbacks:{
+            label: c2 => c2.datasetIndex === 0
+              ? ' ' + eur(c2.parsed.y) + '/Monat'
+              : ' Ø ' + eur(Math.round(avgM)) + '/Monat'
+          }
+        }
+      },
+      scales:{
+        x:{ticks:{color:'#9c9080',font:{size:12}},grid:{color:'rgba(90,80,60,0.07)'}},
+        y:{ticks:{color:'#9c9080',font:{size:11},callback:v=>Math.round(v/1000)+'k €'},grid:{color:'rgba(90,80,60,0.07)'},min:5000}
+      }
+    }
+  });
+}
+
+// ============================================================
+// VIEW-SWITCHER
+// ============================================================
+function setView(v) {
+  ['investition','szenarien','rechner','cashflow','geschosse','lage'].forEach(x => {
+    document.getElementById('view-'+x).style.display = x === v ? '' : 'none';
+  });
+  document.querySelectorAll('.view-tab').forEach((t,i) => {
+    t.classList.toggle('on', ['investition','szenarien','rechner','cashflow','geschosse','lage'][i] === v);
+  });
+  if (v === 'investition') buildInvestChart();
+  if (v === 'szenarien')   rebuildSzenChart();
+  if (v === 'rechner')     updateRechnerUI();
+  if (v === 'cashflow')    updateCFView();
+  if (v === 'geschosse')   updateGeschossView();
+}
+
+// ============================================================
+// INIT
+// ============================================================
+updateSzenCards();
+buildInvestChart();
+updateRechnerUI();
+</script>
+</body>
+</html>
+
+
